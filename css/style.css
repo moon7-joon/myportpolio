@@ -1,0 +1,1204 @@
+/* =========================
+   01. 라이트 모드 기본 색상
+========================= */
+
+:root {
+    --white: #FFFFFF;
+    --background: #F4F8FC;
+    --light-blue: #D5E1EC;
+    --accent: #607D9B;
+    --navy: #293E56;
+
+    --button-bg: #293E56;
+    --button-hover: #496681;
+    --button-text: #FFFFFF;
+
+    --header-scroll: #293E56;
+    --header-scroll-text: #FFFFFF;
+
+    --footer-bg: #293E56;
+    --footer-text: #FFFFFF;
+    --footer-muted: #D5E1EC;
+
+    --error: #B42318;
+    --success: #18794E;
+    --error-bg: #FDECEC;
+    --success-bg: #E8F5EE;
+
+    --placeholder: #667789;
+
+    --font: "맑은 고딕", sans-serif;
+    --spacing: 24px;
+
+    color-scheme: light;
+}
+
+
+/* =========================
+   02. 다크 모드 색상
+========================= */
+
+[data-theme="dark"] {
+    --white: #1B2B3D;
+    --background: #111E2D;
+    --light-blue: #40566E;
+    --accent: #AFC5DA;
+    --navy: #E8EFF5;
+
+    --button-bg: #405C79;
+    --button-hover: #526E8A;
+    --button-text: #FFFFFF;
+
+    --header-scroll: #24384F;
+    --header-scroll-text: #E8EFF5;
+
+    --footer-bg: #0C1723;
+    --footer-text: #E8EFF5;
+    --footer-muted: #AFC5DA;
+
+    --error: #FFAAAA;
+    --success: #91DFB4;
+    --error-bg: #45282D;
+    --success-bg: #203D35;
+
+    --placeholder: #AFC5DA;
+
+    color-scheme: dark;
+}
+
+
+/* =========================
+   03. 홈페이지 기본 설정
+========================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+
+    background-color: var(--background);
+    color: var(--navy);
+
+    font-family: var(--font);
+    line-height: 1.8;
+    text-align: center;
+
+    transition: background-color 0.3s,
+                color 0.3s;
+}
+
+h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    margin-bottom: 30px;
+    word-break: keep-all;
+}
+
+h2 {
+    font-size: 26px;
+    margin-top: 40px;
+    word-break: keep-all;
+}
+
+section {
+    padding: 60px 20px;
+    scroll-margin-top: 100px;
+
+    transition: background-color 0.3s,
+                color 0.3s;
+}
+
+img {
+    max-width: 100%;
+}
+
+
+/* =========================
+   04. 상단 메뉴
+========================= */
+
+header {
+    background-color: var(--white);
+
+    border-bottom: 1px solid var(--light-blue);
+
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    transition: background-color 0.3s,
+                box-shadow 0.3s;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+
+    position: relative;
+
+    gap: 12px;
+    max-width: 1200px;
+
+    margin: 0 auto;
+    padding: 16px 20px;
+}
+
+.logo {
+    color: var(--navy);
+    font-size: 21px;
+    font-weight: bold;
+    text-decoration: none;
+
+    margin-right: auto;
+
+    transition: color 0.3s;
+}
+
+
+/* 모바일 메뉴 기본 설정 */
+
+.nav-menu {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+
+    list-style: none;
+    margin: 0;
+    padding: 12px 0;
+
+    gap: 0;
+    order: 4;
+}
+
+
+/* JavaScript 준비 후 모바일 메뉴 숨기기 */
+
+.menu-ready .nav-menu {
+    display: none;
+}
+
+
+/* 햄버거 버튼을 누르면 메뉴 표시 */
+
+.menu-ready .nav-menu.active {
+    display: flex;
+
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+
+    background-color: var(--white);
+
+    border-top: 1px solid var(--light-blue);
+
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+
+    animation: menuOpen 0.25s ease-out;
+}
+
+.nav-menu a {
+    display: block;
+
+    color: var(--navy);
+
+    text-decoration: none;
+    font-weight: bold;
+
+    padding: 12px 20px;
+
+    transition: color 0.3s,
+                background-color 0.3s;
+}
+
+.nav-menu a:hover {
+    color: var(--accent);
+    background-color: var(--background);
+}
+
+
+/* 메뉴 펼쳐지는 효과 */
+
+@keyframes menuOpen {
+
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+
+/* 스크롤하면 상단 메뉴 색상 변경 */
+
+header.scrolled {
+    background-color: var(--header-scroll);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+header.scrolled .logo,
+header.scrolled .nav-menu a {
+    color: var(--header-scroll-text);
+}
+
+header.scrolled .nav-menu a:hover {
+    color: #D5E1EC;
+    background-color: transparent;
+}
+
+header.scrolled .nav-menu.active {
+    background-color: var(--header-scroll);
+}
+
+
+/* =========================
+   05. 모바일 햄버거 버튼
+========================= */
+
+.hamburger {
+    display: flex;
+
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    gap: 5px;
+
+    width: 44px;
+    height: 44px;
+
+    padding: 8px;
+
+    background-color: transparent;
+    color: var(--navy);
+
+    border: 1px solid var(--light-blue);
+    border-radius: 8px;
+
+    flex-shrink: 0;
+    cursor: pointer;
+
+    transition: background-color 0.3s;
+}
+
+.hamburger[hidden] {
+    display: none;
+}
+
+.hamburger span {
+    display: block;
+
+    width: 23px;
+    height: 2px;
+
+    background-color: currentColor;
+    border-radius: 3px;
+
+    transition: transform 0.3s,
+                opacity 0.3s;
+}
+
+.hamburger:hover {
+    background-color: var(--light-blue);
+}
+
+
+/* 햄버거 버튼을 X 모양으로 변경 */
+
+.hamburger.active span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
+
+.hamburger.active span:nth-child(2) {
+    opacity: 0;
+}
+
+.hamburger.active span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+}
+
+header.scrolled .hamburger {
+    color: var(--header-scroll-text);
+    border-color: #D5E1EC;
+}
+
+header.scrolled .hamburger:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.hamburger:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+}
+
+
+/* =========================
+   06. 다크 모드 버튼
+========================= */
+
+.theme-toggle {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+
+    flex-shrink: 0;
+
+    background-color: var(--background);
+    color: var(--navy);
+
+    border: 1px solid var(--light-blue);
+    border-radius: 50%;
+
+    font-size: 23px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition: background-color 0.3s,
+                color 0.3s,
+                transform 0.3s;
+}
+
+.theme-toggle:hover:not(:disabled) {
+    background-color: var(--light-blue);
+    transform: rotate(15deg);
+}
+
+.theme-toggle:disabled {
+    cursor: not-allowed;
+}
+
+.theme-toggle:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+}
+
+header.scrolled .theme-toggle {
+    background-color: var(--button-bg);
+    color: var(--button-text);
+    border-color: #D5E1EC;
+}
+
+
+/* =========================
+   07. 첫인사 영역
+========================= */
+
+#hero {
+    background-color: var(--background);
+}
+
+.btn {
+    display: inline-block;
+
+    background-color: var(--button-bg);
+    color: var(--button-text);
+
+    padding: 14px 24px;
+
+    border: none;
+    border-radius: 8px;
+
+    text-decoration: none;
+
+    font-family: inherit;
+    font-size: 16px;
+
+    cursor: pointer;
+
+    transition: background-color 0.3s,
+                transform 0.3s;
+}
+
+.btn:hover:not(:disabled) {
+    background-color: var(--button-hover);
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+}
+
+
+/* =========================
+   08. 자기소개 영역
+========================= */
+
+#about {
+    background-color: var(--white);
+}
+
+.about-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 40px;
+    max-width: 1100px;
+
+    margin: 40px auto;
+}
+
+.profile-image {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+
+    border-radius: 20px;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+.about-text {
+    flex: 1;
+    text-align: left;
+    min-width: 0;
+    width: 100%;
+}
+
+.about-text h3 {
+    font-size: 26px;
+    color: var(--navy);
+    margin-bottom: 10px;
+}
+
+.about-text h4 {
+    font-size: 18px;
+    color: var(--accent);
+    margin-top: 0;
+}
+
+.about-text p {
+    font-size: 17px;
+    margin: 15px 0;
+    line-height: 1.9;
+}
+
+
+/* =========================
+   09. 교육 전문 분야
+========================= */
+
+#skills {
+    background-color: var(--background);
+}
+
+.expertise-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+
+    gap: 24px;
+    max-width: 1100px;
+
+    margin: 40px auto;
+}
+
+.skill-card {
+    background-color: var(--white);
+
+    border: 1px solid var(--light-blue);
+    border-radius: 16px;
+
+    padding: 25px;
+    text-align: left;
+
+    min-width: 0;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+
+    transition: transform 0.3s,
+                box-shadow 0.3s,
+                background-color 0.3s;
+}
+
+.skill-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+}
+
+.card-number {
+    display: inline-block;
+
+    background-color: var(--light-blue);
+    color: var(--navy);
+
+    font-size: 18px;
+    font-weight: bold;
+
+    padding: 8px 15px;
+
+    border-radius: 8px;
+}
+
+.skill-card h3 {
+    font-size: 24px;
+    margin-bottom: 5px;
+}
+
+.english-title {
+    color: var(--accent);
+    font-size: 14px;
+}
+
+.skill-card p {
+    font-size: 16px;
+    line-height: 1.8;
+    margin-top: 20px;
+}
+
+
+/* =========================
+   10. 교육 철학
+========================= */
+
+.education-philosophy {
+    max-width: 1100px;
+
+    margin: 50px auto;
+    padding: 35px 24px;
+
+    border-radius: 16px;
+
+    background-color: var(--button-bg);
+    color: var(--button-text);
+}
+
+.education-philosophy h3 {
+    margin: 0;
+    font-size: clamp(18px, 3vw, 24px);
+    word-break: keep-all;
+}
+
+
+/* =========================
+   11. 디지털 기술 역량
+========================= */
+
+.tech-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+
+    gap: 20px;
+    max-width: 1100px;
+
+    margin: 40px auto;
+}
+
+.tech-card {
+    background-color: var(--white);
+
+    border: 1px solid var(--light-blue);
+    border-radius: 12px;
+
+    padding: 25px;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+
+    transition: transform 0.3s,
+                box-shadow 0.3s,
+                background-color 0.3s;
+}
+
+.tech-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.tech-card h3 {
+    font-size: 22px;
+    margin: 0;
+}
+
+.tech-card p {
+    font-size: 15px;
+    margin: 15px 0;
+}
+
+.tech-card span {
+    display: inline-block;
+
+    background-color: var(--background);
+    color: var(--navy);
+
+    border-radius: 20px;
+
+    padding: 5px 15px;
+    font-size: 13px;
+}
+
+
+/* =========================
+   12. GitHub 프로젝트
+========================= */
+
+#projects {
+    background-color: var(--white);
+}
+
+.project-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+
+    gap: 24px;
+    max-width: 1100px;
+
+    margin: 40px auto;
+}
+
+.project-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    background-color: var(--background);
+
+    border: 1px solid var(--light-blue);
+    border-radius: 16px;
+
+    padding: 28px;
+
+    text-align: left;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+
+    transition: transform 0.3s,
+                box-shadow 0.3s,
+                background-color 0.3s;
+}
+
+.project-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+}
+
+.project-card h3 {
+    font-size: 23px;
+    margin: 0 0 15px;
+    color: var(--navy);
+}
+
+.project-card p {
+    font-size: 16px;
+    margin: 0 0 20px;
+    flex: 1;
+}
+
+.project-info {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.project-info span {
+    display: inline-block;
+
+    background-color: var(--light-blue);
+    color: var(--navy);
+
+    border-radius: 6px;
+
+    padding: 5px 10px;
+    font-size: 13px;
+}
+
+.project-card .btn {
+    width: 100%;
+    text-align: center;
+}
+
+.project-message,
+.project-grid > p {
+    grid-column: 1 / -1;
+
+    background-color: var(--background);
+
+    border-radius: 12px;
+    padding: 30px;
+
+    text-align: center;
+}
+
+
+/* =========================
+   13. 문의하기 영역
+========================= */
+
+#contact {
+    background-color: var(--background);
+}
+
+.contact-description {
+    font-size: 16px;
+    margin-bottom: 30px;
+}
+
+.contact-container {
+    max-width: 700px;
+
+    margin: 40px auto;
+    padding: 24px;
+
+    background-color: var(--white);
+
+    border: 1px solid var(--light-blue);
+    border-radius: 20px;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+#contact-form {
+    text-align: left;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+
+    margin-bottom: 24px;
+}
+
+.form-group label {
+    font-size: 16px;
+    font-weight: bold;
+
+    color: var(--navy);
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    min-width: 0;
+
+    padding: 14px 16px;
+
+    background-color: var(--background);
+    color: var(--navy);
+
+    border: 1px solid var(--light-blue);
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.6;
+
+    transition: border-color 0.3s,
+                box-shadow 0.3s,
+                background-color 0.3s;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: var(--placeholder);
+    opacity: 1;
+}
+
+.form-group textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: none;
+
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--light-blue);
+}
+
+.form-group input[aria-invalid="true"],
+.form-group textarea[aria-invalid="true"],
+.form-group .invalid {
+    border-color: var(--error);
+}
+
+.error-message {
+    color: var(--error);
+    font-size: 14px;
+    margin-top: 6px;
+}
+
+.error-message:empty {
+    display: none;
+}
+
+#submit-btn {
+    width: 100%;
+    padding: 16px;
+    font-weight: bold;
+}
+
+.form-status {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 15px;
+}
+
+.form-status:empty {
+    display: none;
+}
+
+.form-status.success {
+    background-color: var(--success-bg);
+    color: var(--success);
+
+    padding: 14px;
+    border-radius: 8px;
+}
+
+.form-status.error {
+    background-color: var(--error-bg);
+    color: var(--error);
+
+    padding: 14px;
+    border-radius: 8px;
+}
+
+
+/* =========================
+   14. 홈페이지 하단
+========================= */
+
+footer {
+    background-color: var(--footer-bg);
+    color: var(--footer-text);
+
+    padding: 50px 24px;
+}
+
+footer h3 {
+    font-size: 26px;
+    margin: 0 0 10px;
+}
+
+footer p {
+    margin: 8px 0;
+}
+
+footer small {
+    display: block;
+
+    margin-top: 24px;
+
+    color: var(--footer-muted);
+}
+
+.social-links {
+    margin-top: 20px;
+}
+
+.social-links a {
+    display: inline-block;
+
+    color: var(--footer-text);
+
+    border: 1px solid var(--footer-muted);
+
+    padding: 8px 20px;
+    border-radius: 8px;
+
+    text-decoration: none;
+
+    transition: background-color 0.3s;
+}
+
+.social-links a:hover {
+    background-color: var(--button-hover);
+}
+
+
+/* =========================
+   15. 맨 위로 이동 버튼
+========================= */
+
+.scroll-top {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+
+    width: 44px;
+    height: 44px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: var(--button-bg);
+    color: var(--button-text);
+
+    border: 1px solid var(--light-blue);
+    border-radius: 50%;
+
+    font-size: 22px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.25);
+
+    z-index: 200;
+
+    transition: background-color 0.3s,
+                transform 0.3s;
+}
+
+.scroll-top[hidden] {
+    display: none;
+}
+
+.scroll-top:hover {
+    background-color: var(--button-hover);
+    transform: translateY(-5px);
+}
+
+.scroll-top:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+}
+
+
+/* =========================
+   16. 스크롤 애니메이션
+========================= */
+
+.reveal {
+    opacity: 1;
+}
+
+.reveal-ready .reveal:not(.visible) {
+    opacity: 0;
+    transform: translateY(30px);
+}
+
+.reveal-ready .reveal.visible {
+    opacity: 1;
+    animation: fadeUp 0.7s ease-out;
+}
+
+.reveal-ready .reveal:focus-within {
+    opacity: 1;
+    transform: none;
+}
+
+@keyframes fadeUp {
+
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+
+/* =========================
+   17. 작은 휴대폰 화면
+========================= */
+
+@media (max-width: 360px) {
+
+    .navbar {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .logo {
+        font-size: 18px;
+    }
+
+    .contact-container {
+        padding: 16px;
+    }
+
+    .skill-card,
+    .project-card {
+        padding: 20px;
+    }
+
+}
+
+
+/* =========================
+   18. 태블릿 반응형 디자인
+========================= */
+
+@media (min-width: 768px) {
+
+    section {
+        padding: 80px var(--spacing);
+        scroll-margin-top: 150px;
+    }
+
+    .navbar {
+        flex-wrap: nowrap;
+        gap: 20px;
+        padding: 20px 24px;
+    }
+
+    .logo {
+        font-size: 24px;
+    }
+
+    /* 태블릿부터 메뉴를 가로로 표시 */
+
+    .nav-menu,
+    .menu-ready .nav-menu,
+    .menu-ready .nav-menu.active {
+        display: flex;
+        flex-direction: row;
+
+        position: static;
+
+        width: auto;
+        order: 0;
+
+        gap: 16px;
+        padding: 0;
+
+        background-color: transparent;
+
+        border: none;
+        box-shadow: none;
+
+        animation: none;
+    }
+
+    .nav-menu a {
+        padding: 5px 0;
+    }
+
+    .nav-menu a:hover {
+        background-color: transparent;
+    }
+
+    header.scrolled .nav-menu.active {
+        background-color: transparent;
+    }
+
+    /* 태블릿에서는 햄버거 버튼 숨기기 */
+
+    .hamburger {
+        display: none;
+    }
+
+    .theme-toggle {
+        width: 44px;
+        height: 44px;
+        font-size: 25px;
+    }
+
+    .about-content {
+        flex-direction: row;
+    }
+
+    .about-text h3 {
+        font-size: 28px;
+    }
+
+    .about-text p {
+        font-size: 18px;
+    }
+
+    .expertise-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .skill-card {
+        padding: 30px;
+    }
+
+    .tech-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .contact-container {
+        padding: 40px;
+    }
+
+    .btn {
+        padding: 14px 30px;
+    }
+
+    .scroll-top {
+        right: 24px;
+        bottom: 24px;
+        width: 52px;
+        height: 52px;
+        font-size: 26px;
+    }
+
+}
+
+
+/* =========================
+   19. 데스크톱 반응형 디자인
+========================= */
+
+@media (min-width: 1024px) {
+
+    .nav-menu {
+        gap: 24px;
+    }
+
+    .tech-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+}
+
+
+/* =========================
+   20. 움직임 감소 설정 지원
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .reveal-ready .reveal:not(.visible),
+    .reveal-ready .reveal.visible {
+        opacity: 1;
+        transform: none;
+    }
+
+}
