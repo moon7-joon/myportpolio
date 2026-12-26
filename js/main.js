@@ -1,861 +1,2488 @@
-// =========================
-// 01. GitHub 계정 설정
-// =========================
 
-const GITHUB_USER = "moon7-joon";
+"use strict";
 
-const API_URL =
-    `https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=100`;
+/* ==================================================
+   엘리의 교실 | ELLIE'S CLASSROOM
+   JavaScript 통합 기능
+================================================== */
 
 
-// =========================
-// 02. 프로젝트 상태 관리
-// =========================
+/* ==================================================
+   01. 기본 설정
+================================================== */
+
+const CONFIG = {
+
+    githubUser: "moon7-joon",
+
+    githubApi:
+        "https://api.github.com/users/moon7-joon/repos",
+
+    themeKey: "ellie-theme",
+
+    mobileBreakpoint: 900,
+
+    headerScroll: 60,
+
+    scrollTopPosition: 300,
+
+    revealThreshold: 0.2,
+
+    typingSpeed: 90
+
+};
+
+
+/* ==================================================
+   02. 상태 관리
+================================================== */
 
 const state = {
-    status: "loading",
+
+    theme: "light",
+
+    menuOpen: false,
+
     projects: [],
-    error: ""
+
+    filter: "all",
+
+    loading: false,
+
+    error: null,
+
+    form: {
+
+        name: "",
+
+        email: "",
+
+        message: ""
+
+    }
+
 };
 
 
-// =========================
-// 03. 안전하게 글자 표시하기
-// =========================
+/* ==================================================
+   03. HTML 요소 선택
+================================================== */
 
-const escapeHTML = (value) => {
+const elements = {
 
-    const element = document.createElement("span");
+    header:
+        document.getElementById("header"),
 
-    element.textContent = String(value ?? "");
+    themeToggle:
+        document.getElementById("theme-toggle"),
 
-    return element.innerHTML;
+    hamburger:
+        document.getElementById("hamburger"),
+
+    navMenu:
+        document.getElementById("nav-menu"),
+
+    scrollTop:
+        document.getElementById("scroll-top"),
+
+    heroTitle:
+        document.getElementById("hero-title"),
+
+    projectList:
+        document.getElementById("project-list"),
+
+    contactForm:
+        document.getElementById("contact-form"),
+
+    name:
+        document.getElementById("name"),
+
+    email:
+        document.getElementById("email"),
+
+    message:
+        document.getElementById("message"),
+
+    nameError:
+        document.getElementById("name-error"),
+
+    emailError:
+        document.getElementById("email-error"),
+
+    messageError:
+        document.getElementById("message-error"),
+
+    submitBtn:
+        document.getElementById("submit-btn"),
+
+    formStatus:
+        document.getElementById("form-status"),
+
+    galleryModal:
+        document.getElementById("gallery-modal"),
+
+    modalImage:
+        document.getElementById("modal-image"),
+
+    modalTitle:
+        document.getElementById("modal-title"),
+
+    modalDescription:
+        document.getElementById("modal-description"),
+
+    modalClose:
+        document.getElementById("modal-close")
+
 };
 
 
-// =========================
-// 04. 프로젝트 화면 그리기
-// =========================
+/* ==================================================
+   04. 시스템 설정 감지
+================================================== */
 
-const renderProjects = () => {
+const systemTheme = window.matchMedia(
+    "(prefers-color-scheme: dark)"
+);
 
-    const container =
-        document.querySelector("#project-list");
+const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+);
 
-    if (!container) return;
-
-    // 로딩 상태
-    if (state.status === "loading") {
-
-        container.innerHTML = `
-            <p>프로젝트를 불러오는 중입니다...</p>
-        `;
-
-        return;
-    }
-
-    // 오류 상태
-    if (state.status === "error") {
-
-        container.innerHTML = `
-            <div class="project-message">
-
-                <p>프로젝트를 불러올 수 없습니다.</p>
-
-                <p>${escapeHTML(state.error)}</p>
-
-                <button id="retry-btn" class="btn">
-                    다시 시도
-                </button>
-
-            </div>
-        `;
-
-        document.querySelector("#retry-btn")
-            .addEventListener("click", loadProjects);
-
-        return;
-    }
-
-    // 빈 데이터 상태
-    if (state.projects.length === 0) {
-
-        container.innerHTML = `
-            <p>표시할 프로젝트가 없습니다.</p>
-        `;
-
-        return;
-    }
-
-    // 성공 상태
-    container.innerHTML = state.projects.map((repo) => {
-
-        const {
-            name,
-            description,
-            language,
-            stargazers_count,
-            forks_count
-        } = repo;
-
-        const safeUrl =
-            `https://github.com/${encodeURIComponent(GITHUB_USER)}/${encodeURIComponent(name)}`;
-
-        return `
-            <article class="project-card reveal">
-
-                <h3>${escapeHTML(name)}</h3>
-
-                <p>
-                    ${escapeHTML(description || "프로젝트 설명이 없습니다.")}
-                </p>
-
-                <div class="project-info">
-
-                    <span>
-                        언어: ${escapeHTML(language || "미지정")}
-                    </span>
-
-                    <span>
-                        Stars: ${escapeHTML(stargazers_count)}
-                    </span>
-
-                    <span>
-                        Forks: ${escapeHTML(forks_count)}
-                    </span>
-
-                </div>
-
-                <a href="${safeUrl}"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="btn">
-
-                    GitHub에서 보기
-
-                </a>
-
-            </article>
-        `;
-
-    }).join("");
-
-    observeRevealElements();
-};
+const mobileScreen = window.matchMedia(
+    `(max-width: ${CONFIG.mobileBreakpoint - 1}px)`
+);
 
 
-// =========================
-// 05. GitHub API 연결
-// =========================
+/* ==================================================
+   05. LocalStorage 테마 저장
+================================================== */
 
-const loadProjects = async () => {
-
-    state.status = "loading";
-    state.error = "";
-
-    renderProjects();
+function getSavedTheme() {
 
     try {
 
-        const response = await fetch(API_URL);
-
-        if (response.status === 403 ||
-            response.status === 429) {
-
-            throw new Error(
-                "GitHub API 요청이 제한되었습니다. 잠시 후 다시 시도해 주세요."
-            );
-        }
-
-        if (!response.ok) {
-
-            throw new Error(
-                "GitHub API 연결에 실패했습니다."
-            );
-        }
-
-        const repositories = await response.json();
-
-        if (!Array.isArray(repositories)) {
-
-            throw new Error(
-                "프로젝트 데이터 형식이 올바르지 않습니다."
-            );
-        }
-
-        state.projects = repositories;
-        state.status = "success";
+        return localStorage.getItem(
+            CONFIG.themeKey
+        );
 
     } catch (error) {
 
-        state.status = "error";
-        state.error = error.message;
+        return null;
 
-        console.error(error);
     }
 
-    renderProjects();
-};
+}
 
 
-// =========================
-// 06. 문의 폼 상태 관리
-// =========================
-
-const formState = {
-    errors: {},
-    submitted: false
-};
-
-
-// =========================
-// 07. 입력값 검사하기
-// =========================
-
-const validateField = (field) => {
-
-    const value = field.value.trim();
-
-    let errorMessage = "";
-
-    // 이름 검사
-    if (field.id === "name") {
-
-        if (value === "") {
-
-            errorMessage = "이름을 입력해 주세요.";
-        }
-    }
-
-    // 이메일 검사
-    if (field.id === "email") {
-
-        const emailPattern =
-            /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        if (value === "") {
-
-            errorMessage = "이메일을 입력해 주세요.";
-
-        } else if (!emailPattern.test(value) ||
-                   field.validity.typeMismatch) {
-
-            errorMessage =
-                "올바른 이메일 주소를 입력해 주세요.";
-        }
-    }
-
-    // 문의 내용 검사
-    if (field.id === "message") {
-
-        if (value === "") {
-
-            errorMessage = "문의 내용을 입력해 주세요.";
-        }
-    }
-
-    formState.errors[field.id] = errorMessage;
-
-    renderFieldError(field);
-
-    return errorMessage === "";
-};
-
-
-// =========================
-// 08. 오류 메시지 보여주기
-// =========================
-
-const renderFieldError = (field) => {
-
-    const errorElement =
-        document.querySelector(`#${field.id}-error`);
-
-    const errorMessage =
-        formState.errors[field.id] || "";
-
-    if (!errorElement) return;
-
-    errorElement.textContent = errorMessage;
-
-    if (errorMessage) {
-
-        field.classList.add("invalid");
-
-        field.setAttribute("aria-invalid", "true");
-
-    } else {
-
-        field.classList.remove("invalid");
-
-        field.setAttribute("aria-invalid", "false");
-    }
-};
-
-
-// =========================
-// 09. 문의 폼 기능 설정
-// =========================
-
-const setupContactForm = () => {
-
-    const form =
-        document.querySelector("#contact-form");
-
-    const submitButton =
-        document.querySelector("#submit-btn");
-
-    const formStatus =
-        document.querySelector("#form-status");
-
-    if (!form || !submitButton || !formStatus) return;
-
-    const fields =
-        form.querySelectorAll("input, textarea");
-
-    submitButton.disabled = false;
-
-    formStatus.textContent =
-        "현재는 입력값 검사 실습 단계입니다.";
-
-    // 입력할 때 검사하기
-    fields.forEach((field) => {
-
-        field.addEventListener("input", () => {
-
-            validateField(field);
-
-            formStatus.textContent = "";
-
-            formStatus.classList.remove(
-                "success",
-                "error"
-            );
-        });
-    });
-
-    // 문의 버튼 클릭
-    form.addEventListener("submit", (event) => {
-
-        event.preventDefault();
-
-        formState.submitted = true;
-
-        let isValid = true;
-
-        fields.forEach((field) => {
-
-            if (!validateField(field)) {
-
-                isValid = false;
-            }
-        });
-
-        formStatus.classList.remove(
-            "success",
-            "error"
-        );
-
-        // 오류 상태
-        if (!isValid) {
-
-            formStatus.textContent =
-                "입력 내용을 다시 확인해 주세요.";
-
-            formStatus.classList.add("error");
-
-            const firstInvalid =
-                form.querySelector(".invalid");
-
-            if (firstInvalid) {
-
-                firstInvalid.focus();
-            }
-
-            return;
-        }
-
-        // 성공 상태
-        formStatus.textContent =
-            "입력값 검사가 완료되었습니다. 현재는 실습 단계이며 실제 이메일은 전송되지 않습니다.";
-
-        formStatus.classList.add("success");
-
-        form.reset();
-
-        formState.errors = {};
-        formState.submitted = false;
-
-        fields.forEach((field) => {
-
-            renderFieldError(field);
-        });
-    });
-};
-
-
-// =========================
-// 10. 스크롤 상태 관리
-// =========================
-
-const scrollState = {
-    position: 0,
-    headerScrolled: false,
-    showTopButton: false
-};
-
-
-// =========================
-// 11. 스크롤 화면 업데이트
-// =========================
-
-const renderScrollState = () => {
-
-    const header =
-        document.querySelector("#header");
-
-    const scrollTopButton =
-        document.querySelector("#scroll-top");
-
-    if (header) {
-
-        header.classList.toggle(
-            "scrolled",
-            scrollState.headerScrolled
-        );
-    }
-
-    if (scrollTopButton) {
-
-        scrollTopButton.hidden =
-            !scrollState.showTopButton;
-    }
-};
-
-
-// =========================
-// 12. 스크롤 이벤트 처리
-// =========================
-
-const handleScroll = () => {
-
-    scrollState.position = window.scrollY;
-
-    scrollState.headerScrolled =
-        scrollState.position >= 60;
-
-    scrollState.showTopButton =
-        scrollState.position >= 300;
-
-    renderScrollState();
-};
-
-
-// =========================
-// 13. 맨 위로 이동하는 기능
-// =========================
-
-const setupScrollFeatures = () => {
-
-    const scrollTopButton =
-        document.querySelector("#scroll-top");
-
-    window.addEventListener(
-        "scroll",
-        handleScroll,
-        { passive: true }
-    );
-
-    if (scrollTopButton) {
-
-        scrollTopButton.addEventListener("click", () => {
-
-            const reduceMotion = window.matchMedia(
-                "(prefers-reduced-motion: reduce)"
-            ).matches;
-
-            window.scrollTo({
-                top: 0,
-                behavior: reduceMotion ? "instant" : "smooth"
-            });
-
-        });
-    }
-
-    handleScroll();
-};
-
-
-// =========================
-// 14. 스크롤 애니메이션
-// =========================
-
-let revealObserver = null;
-
-const observeRevealElements = () => {
-
-    const elements = document.querySelectorAll(
-        ".reveal:not(.visible)"
-    );
-
-    if (!revealObserver) {
-
-        elements.forEach((element) => {
-
-            element.classList.add("visible");
-        });
-
-        return;
-    }
-
-    elements.forEach((element) => {
-
-        revealObserver.observe(element);
-    });
-};
-
-
-// =========================
-// 15. Intersection Observer
-// =========================
-
-const setupScrollAnimation = () => {
-
-    const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (reduceMotion ||
-        !("IntersectionObserver" in window)) {
-
-        observeRevealElements();
-
-        return;
-    }
-
-    revealObserver = new IntersectionObserver(
-
-        (entries, observer) => {
-
-            entries.forEach((entry) => {
-
-                if (entry.isIntersecting &&
-                    entry.intersectionRatio >= 0.2) {
-
-                    entry.target.classList.add("visible");
-
-                    observer.unobserve(entry.target);
-                }
-            });
-
-        },
-
-        {
-            threshold: 0.2
-        }
-
-    );
-
-    document.body.classList.add("reveal-ready");
-
-    observeRevealElements();
-};
-
-
-// =========================
-// 16. 다크 모드 상태 관리
-// =========================
-
-const THEME_STORAGE_KEY = "ellie-theme";
-
-const themeState = {
-    current: "light"
-};
-
-
-// =========================
-// 17. 저장된 테마 불러오기
-// =========================
-
-const getSavedTheme = () => {
-
-    try {
-
-        const savedTheme =
-            localStorage.getItem(THEME_STORAGE_KEY);
-
-        if (savedTheme === "dark" ||
-            savedTheme === "light") {
-
-            return savedTheme;
-        }
-
-    } catch (error) {
-
-        console.warn(
-            "저장된 테마를 불러올 수 없습니다.",
-            error
-        );
-    }
-
-    return "light";
-};
-
-
-// =========================
-// 18. 테마 설정 저장하기
-// =========================
-
-const saveTheme = () => {
+function saveTheme(theme) {
 
     try {
 
         localStorage.setItem(
-            THEME_STORAGE_KEY,
-            themeState.current
+            CONFIG.themeKey,
+            theme
         );
 
     } catch (error) {
 
         console.warn(
-            "테마 설정을 저장할 수 없습니다.",
-            error
+            "테마 설정을 저장하지 못했습니다."
         );
+
     }
-};
+
+}
 
 
-// =========================
-// 19. 다크 모드 화면 변경
-// =========================
+/* ==================================================
+   06. 다크 모드 및 시스템 테마
+================================================== */
 
-const renderTheme = () => {
+function applyTheme(theme, save = false) {
 
-    const themeButton =
-        document.querySelector("#theme-toggle");
-
-    const isDark =
-        themeState.current === "dark";
+    state.theme =
+        theme === "dark" ? "dark" : "light";
 
     document.documentElement.dataset.theme =
-        themeState.current;
+        state.theme;
 
-    if (!themeButton) return;
+    const isDark =
+        state.theme === "dark";
 
-    themeButton.textContent =
-        isDark ? "☀" : "☾";
 
-    themeButton.setAttribute(
-        "aria-pressed",
-        String(isDark)
+    if (elements.themeToggle) {
+
+        elements.themeToggle.textContent =
+            isDark ? "☀" : "☾";
+
+        const label = isDark
+
+            ? "라이트 모드로 전환"
+
+            : "다크 모드로 전환";
+
+
+        elements.themeToggle.setAttribute(
+            "aria-label",
+            label
+        );
+
+        elements.themeToggle.setAttribute(
+            "aria-pressed",
+            String(isDark)
+        );
+
+        elements.themeToggle.title = label;
+
+    }
+
+
+    if (save) {
+
+        saveTheme(state.theme);
+
+    }
+
+}
+
+
+function toggleTheme() {
+
+    const nextTheme =
+
+        state.theme === "dark"
+
+            ? "light"
+
+            : "dark";
+
+    applyTheme(nextTheme, true);
+
+}
+
+
+function initTheme() {
+
+    const savedTheme = getSavedTheme();
+
+
+    if (
+        savedTheme === "light" ||
+        savedTheme === "dark"
+    ) {
+
+        applyTheme(savedTheme);
+
+    } else {
+
+        applyTheme(
+
+            systemTheme.matches
+
+                ? "dark"
+
+                : "light"
+
+        );
+
+    }
+
+
+    if (elements.themeToggle) {
+
+        elements.themeToggle.disabled = false;
+
+        elements.themeToggle.addEventListener(
+            "click",
+            toggleTheme
+        );
+
+    }
+
+
+    systemTheme.addEventListener(
+
+        "change",
+
+        function (event) {
+
+            const saved = getSavedTheme();
+
+            if (
+                saved !== "light" &&
+                saved !== "dark"
+            ) {
+
+                applyTheme(
+
+                    event.matches
+
+                        ? "dark"
+
+                        : "light"
+
+                );
+
+            }
+
+        }
+
     );
 
-    themeButton.setAttribute(
-        "aria-label",
-        "다크 모드"
-    );
-
-    themeButton.title =
-        isDark ? "라이트 모드 전환" : "다크 모드 전환";
-};
+}
 
 
-// =========================
-// 20. 다크 모드 버튼 작동
-// =========================
+/* ==================================================
+   07. 모바일 햄버거 메뉴
+================================================== */
 
-const setupTheme = () => {
+function setMenu(open) {
 
-    const themeButton =
-        document.querySelector("#theme-toggle");
+    if (
+        !elements.hamburger ||
+        !elements.navMenu
+    ) {
 
-    themeState.current = getSavedTheme();
+        return;
 
-    renderTheme();
-
-    if (!themeButton) return;
-
-    themeButton.disabled = false;
-
-    themeButton.addEventListener("click", () => {
-
-        themeState.current =
-            themeState.current === "dark"
-                ? "light"
-                : "dark";
-
-        renderTheme();
-
-        saveTheme();
-
-    });
-};
+    }
 
 
-// =========================
-// 21. 모바일 메뉴 상태 관리
-// =========================
-
-const menuState = {
-    isOpen: false
-};
+    state.menuOpen =
+        open && mobileScreen.matches;
 
 
-// =========================
-// 22. 모바일 메뉴 화면 변경
-// =========================
-
-const renderMenu = () => {
-
-    const hamburger =
-        document.querySelector("#hamburger");
-
-    const navMenu =
-        document.querySelector("#nav-menu");
-
-    if (!hamburger || !navMenu) return;
-
-    // 메뉴 열기 또는 닫기
-    navMenu.classList.toggle(
+    elements.navMenu.classList.toggle(
         "active",
-        menuState.isOpen
+        state.menuOpen
     );
 
-    // 세 줄 모양과 X 모양 전환
-    hamburger.classList.toggle(
+
+    elements.hamburger.classList.toggle(
         "active",
-        menuState.isOpen
+        state.menuOpen
     );
 
-    // 접근성 설정
-    hamburger.setAttribute(
+
+    elements.hamburger.setAttribute(
         "aria-expanded",
-        String(menuState.isOpen)
+        String(state.menuOpen)
     );
 
-    hamburger.setAttribute(
+
+    elements.hamburger.setAttribute(
+
         "aria-label",
-        menuState.isOpen
+
+        state.menuOpen
+
             ? "메뉴 닫기"
+
             : "메뉴 열기"
+
     );
-};
+
+}
 
 
-// =========================
-// 23. 모바일 메뉴 닫기
-// =========================
+function updateMobileMenu() {
 
-const closeMenu = () => {
+    if (!elements.hamburger) {
 
-    menuState.isOpen = false;
+        return;
 
-    renderMenu();
-};
+    }
 
 
-// =========================
-// 24. 모바일 메뉴 기능 설정
-// =========================
+    elements.hamburger.hidden =
+        !mobileScreen.matches;
 
-const setupMobileMenu = () => {
 
-    const hamburger =
-        document.querySelector("#hamburger");
+    setMenu(false);
 
-    const navMenu =
-        document.querySelector("#nav-menu");
+}
 
-    const navbar =
-        document.querySelector(".navbar");
 
-    if (!hamburger || !navMenu || !navbar) return;
+function initMobileMenu() {
 
-    // 모바일 메뉴 기능 활성화
-    document.body.classList.add("menu-ready");
+    if (
+        !elements.hamburger ||
+        !elements.navMenu
+    ) {
 
-    hamburger.hidden = false;
+        return;
 
-    // 햄버거 버튼 클릭
-    hamburger.addEventListener("click", () => {
+    }
 
-        menuState.isOpen = !menuState.isOpen;
 
-        renderMenu();
-    });
+    document.body.classList.add(
+        "menu-ready"
+    );
 
-    // 메뉴 항목을 선택하면 자동 닫기
-    const navLinks =
-        navMenu.querySelectorAll("a");
 
-    navLinks.forEach((link) => {
+    updateMobileMenu();
 
-        link.addEventListener("click", () => {
 
-            closeMenu();
+    elements.hamburger.addEventListener(
+
+        "click",
+
+        function () {
+
+            setMenu(!state.menuOpen);
+
+        }
+
+    );
+
+
+    elements.navMenu
+        .querySelectorAll("a")
+        .forEach(function (link) {
+
+            link.addEventListener(
+
+                "click",
+
+                function () {
+
+                    setMenu(false);
+
+                }
+
+            );
+
         });
-    });
 
-    // 메뉴 바깥을 누르면 닫기
-    document.addEventListener("click", (event) => {
 
-        if (menuState.isOpen &&
-            !navbar.contains(event.target)) {
+    /* 메뉴 외부 클릭 시 닫기 */
 
-            closeMenu();
+    document.addEventListener(
+
+        "click",
+
+        function (event) {
+
+            if (
+                state.menuOpen &&
+                elements.header &&
+                !elements.header.contains(
+                    event.target
+                )
+            ) {
+
+                setMenu(false);
+
+            }
+
         }
-    });
 
-    // ESC 키를 누르면 닫기
-    document.addEventListener("keydown", (event) => {
+    );
 
-        if (event.key === "Escape" &&
-            menuState.isOpen) {
 
-            closeMenu();
+    /* ESC 키로 메뉴 닫기 */
 
-            hamburger.focus();
+    document.addEventListener(
+
+        "keydown",
+
+        function (event) {
+
+            if (
+                event.key === "Escape" &&
+                state.menuOpen
+            ) {
+
+                setMenu(false);
+
+                elements.hamburger.focus();
+
+            }
+
         }
-    });
 
-    // 태블릿 또는 컴퓨터 화면으로 변경 시 닫기
-    const desktopQuery =
-        window.matchMedia("(min-width: 768px)");
+    );
 
-    desktopQuery.addEventListener("change", (event) => {
 
-        if (event.matches) {
+    mobileScreen.addEventListener(
+        "change",
+        updateMobileMenu
+    );
 
-            closeMenu();
+}
+
+
+/* ==================================================
+   08. 스크롤 시 상단 메뉴 색상 변경
+================================================== */
+
+function handleScroll() {
+
+    const scrollY = window.scrollY;
+
+
+    if (elements.header) {
+
+        elements.header.classList.toggle(
+
+            "scrolled",
+
+            scrollY > CONFIG.headerScroll
+
+        );
+
+    }
+
+
+    if (elements.scrollTop) {
+
+        elements.scrollTop.hidden =
+
+            scrollY <= CONFIG.scrollTopPosition;
+
+    }
+
+}
+
+
+/* ==================================================
+   09. 맨 위로 이동 버튼
+================================================== */
+
+function initScrollTop() {
+
+    if (!elements.scrollTop) {
+
+        return;
+
+    }
+
+
+    elements.scrollTop.addEventListener(
+
+        "click",
+
+        function () {
+
+            window.scrollTo({
+
+                top: 0,
+
+                behavior:
+
+                    reducedMotion.matches
+
+                        ? "instant"
+
+                        : "smooth"
+
+            });
+
         }
+
+    );
+
+}
+
+
+/* ==================================================
+   10. 현재 위치에 따른 메뉴 활성화
+================================================== */
+
+function updateActiveMenu() {
+
+    if (!elements.navMenu) {
+
+        return;
+
+    }
+
+
+    const sections =
+        document.querySelectorAll(
+            "main > section[id]"
+        );
+
+
+    const links =
+        elements.navMenu.querySelectorAll("a");
+
+
+    const headerHeight = elements.header
+
+        ? elements.header.offsetHeight
+
+        : 72;
+
+
+    const position =
+
+        window.scrollY +
+        headerHeight +
+        30;
+
+
+    let currentSection = "hero";
+
+
+    sections.forEach(function (section) {
+
+        const sectionTop =
+
+            section.getBoundingClientRect().top
+
+            + window.scrollY;
+
+
+        if (position >= sectionTop) {
+
+            currentSection = section.id;
+
+        }
+
     });
 
-    renderMenu();
-};
+
+    links.forEach(function (link) {
+
+        const active =
+
+            link.getAttribute("href") ===
+
+            `#${currentSection}`;
 
 
-// =========================
-// 25. 홈페이지 실행
-// =========================
+        link.classList.toggle(
+            "active",
+            active
+        );
 
-document.addEventListener("DOMContentLoaded", () => {
 
-    // 다크 모드
-    setupTheme();
+        if (active) {
 
-    // 모바일 햄버거 메뉴
-    setupMobileMenu();
+            link.setAttribute(
+                "aria-current",
+                "location"
+            );
 
-    // 스크롤 기능
-    setupScrollFeatures();
+        } else {
 
-    // 스크롤 애니메이션
-    setupScrollAnimation();
+            link.removeAttribute(
+                "aria-current"
+            );
 
-    // GitHub 프로젝트
-    loadProjects();
+        }
 
-    // 문의하기 기능
-    setupContactForm();
+    });
 
-});
+}
+
+
+/* ==================================================
+   11. 실제 메뉴 높이 측정
+================================================== */
+
+function measureHeader() {
+
+    if (!elements.header) {
+
+        return;
+
+    }
+
+
+    const height =
+        elements.header.getBoundingClientRect().height;
+
+
+    document.documentElement.style.setProperty(
+
+        "--actual-header-height",
+
+        `${height}px`
+
+    );
+
+}
+
+
+/* ==================================================
+   12. 스크롤 이벤트 최적화
+================================================== */
+
+function initScrollEvents() {
+
+    let ticking = false;
+
+
+    function update() {
+
+        handleScroll();
+
+        updateActiveMenu();
+
+        ticking = false;
+
+    }
+
+
+    window.addEventListener(
+
+        "scroll",
+
+        function () {
+
+            if (!ticking) {
+
+                ticking = true;
+
+                window.requestAnimationFrame(
+                    update
+                );
+
+            }
+
+        },
+
+        { passive: true }
+
+    );
+
+
+    window.addEventListener(
+
+        "resize",
+
+        function () {
+
+            measureHeader();
+
+            update();
+
+        }
+
+    );
+
+
+    if (
+        elements.header &&
+        "ResizeObserver" in window
+    ) {
+
+        const observer =
+            new ResizeObserver(measureHeader);
+
+        observer.observe(elements.header);
+
+    }
+
+
+    measureHeader();
+
+    update();
+
+}
+
+
+/* ==================================================
+   13. 스크롤 콘텐츠 등장 애니메이션
+================================================== */
+
+function initReveal() {
+
+    const revealElements =
+        document.querySelectorAll(".reveal");
+
+
+    if (
+        reducedMotion.matches ||
+        !("IntersectionObserver" in window)
+    ) {
+
+        revealElements.forEach(
+
+            function (element) {
+
+                element.classList.add(
+                    "visible"
+                );
+
+            }
+
+        );
+
+        return;
+
+    }
+
+
+    const observer =
+        new IntersectionObserver(
+
+            function (entries, currentObserver) {
+
+                entries.forEach(function (entry) {
+
+                    if (entry.isIntersecting) {
+
+                        entry.target.classList.add(
+                            "visible"
+                        );
+
+                        currentObserver.unobserve(
+                            entry.target
+                        );
+
+                    }
+
+                });
+
+            },
+
+            {
+
+                threshold:
+                    CONFIG.revealThreshold
+
+            }
+
+        );
+
+
+    document.body.classList.add(
+        "reveal-ready"
+    );
+
+
+    revealElements.forEach(function (element) {
+
+        observer.observe(element);
+
+    });
+
+}
+
+
+/* ==================================================
+   14. 첫 화면 타이핑 효과
+================================================== */
+
+function initTyping() {
+
+    const title = elements.heroTitle;
+
+
+    if (
+        !title ||
+        reducedMotion.matches
+    ) {
+
+        return;
+
+    }
+
+
+    /* i18n.js가 연결된 경우
+       번역 파일에서 타이핑 효과를 관리 */
+
+    const hasLanguageScript =
+
+        Array.from(document.scripts).some(
+
+            function (script) {
+
+                return script
+                    .getAttribute("src")
+                    ?.split("?")[0]
+                    .endsWith("js/i18n.js");
+
+            }
+
+        );
+
+
+    if (hasLanguageScript) {
+
+        return;
+
+    }
+
+
+    const firstLine =
+        "모든 배움에는";
+
+    const secondLine =
+        "각자의 속도가 있습니다.";
+
+
+    title.setAttribute(
+
+        "aria-label",
+
+        `${firstLine} ${secondLine}`
+
+    );
+
+
+    title.replaceChildren();
+
+
+    const characters = [];
+
+
+    function createTypingLine(text) {
+
+        const line =
+            document.createElement("span");
+
+
+        line.setAttribute(
+            "aria-hidden",
+            "true"
+        );
+
+
+        Array.from(text).forEach(
+
+            function (character) {
+
+                const span =
+                    document.createElement("span");
+
+
+                span.textContent = character;
+
+                span.style.visibility =
+                    "hidden";
+
+
+                line.appendChild(span);
+
+                characters.push(span);
+
+            }
+
+        );
+
+
+        return line;
+
+    }
+
+
+    title.appendChild(
+        createTypingLine(firstLine)
+    );
+
+
+    title.appendChild(
+        document.createElement("br")
+    );
+
+
+    title.appendChild(
+        createTypingLine(secondLine)
+    );
+
+
+    let index = 0;
+
+
+    function typeNext() {
+
+        if (reducedMotion.matches) {
+
+            characters.forEach(function (span) {
+
+                span.style.visibility =
+                    "visible";
+
+            });
+
+            return;
+
+        }
+
+
+        if (index >= characters.length) {
+
+            return;
+
+        }
+
+
+        characters[index].style.visibility =
+            "visible";
+
+        index += 1;
+
+
+        window.setTimeout(
+
+            typeNext,
+
+            CONFIG.typingSpeed
+
+        );
+
+    }
+
+
+    window.setTimeout(
+        typeNext,
+        250
+    );
+
+}
+
+
+/* ==================================================
+   15. 공통 HTML 요소 생성
+================================================== */
+
+function createElement(tag, className, text) {
+
+    const element =
+        document.createElement(tag);
+
+
+    if (className) {
+
+        element.className = className;
+
+    }
+
+
+    if (text !== undefined) {
+
+        element.textContent = text;
+
+    }
+
+
+    return element;
+
+}
+
+
+/* ==================================================
+   16. 프로젝트 필터 영역 생성
+================================================== */
+
+function createFilterContainer() {
+
+    if (!elements.projectList) {
+
+        return null;
+
+    }
+
+
+    let container =
+        document.getElementById(
+            "project-filters"
+        );
+
+
+    if (!container) {
+
+        container = createElement(
+
+            "div",
+
+            "project-filters"
+
+        );
+
+
+        container.id =
+            "project-filters";
+
+
+        container.setAttribute(
+            "role",
+            "group"
+        );
+
+
+        container.setAttribute(
+
+            "aria-label",
+
+            "프로그래밍 언어별 프로젝트 필터"
+
+        );
+
+
+        elements.projectList.before(
+            container
+        );
+
+    }
+
+
+    return container;
+
+}
+
+
+/* ==================================================
+   17. 프로그래밍 언어별 필터링
+================================================== */
+
+function renderFilters() {
+
+    const container =
+        createFilterContainer();
+
+
+    if (!container) {
+
+        return;
+
+    }
+
+
+    container.replaceChildren();
+
+
+    if (
+        state.loading ||
+        state.error ||
+        state.projects.length === 0
+    ) {
+
+        container.hidden = true;
+
+        return;
+
+    }
+
+
+    container.hidden = false;
+
+
+    const languages = [
+
+        ...new Set(
+
+            state.projects.map(function (project) {
+
+                return project.language;
+
+            })
+
+        )
+
+    ].sort(function (a, b) {
+
+        return a.localeCompare(b);
+
+    });
+
+
+    const filters = [
+
+        {
+
+            value: "all",
+
+            label: "전체"
+
+        },
+
+        ...languages.map(function (language) {
+
+            return {
+
+                value: language,
+
+                label: language
+
+            };
+
+        })
+
+    ];
+
+
+    filters.forEach(function (filter) {
+
+        const button = createElement(
+
+            "button",
+
+            "filter-btn",
+
+            filter.label
+
+        );
+
+
+        button.type = "button";
+
+
+        const selected =
+
+            state.filter === filter.value;
+
+
+        button.classList.toggle(
+            "active",
+            selected
+        );
+
+
+        button.setAttribute(
+
+            "aria-pressed",
+
+            String(selected)
+
+        );
+
+
+        button.addEventListener(
+
+            "click",
+
+            function () {
+
+                state.filter = filter.value;
+
+
+                container
+                    .querySelectorAll("button")
+                    .forEach(function (item) {
+
+                        const active =
+                            item === button;
+
+
+                        item.classList.toggle(
+                            "active",
+                            active
+                        );
+
+
+                        item.setAttribute(
+
+                            "aria-pressed",
+
+                            String(active)
+
+                        );
+
+                    });
+
+
+                renderProjects();
+
+            }
+
+        );
+
+
+        container.appendChild(button);
+
+    });
+
+}
+
+
+/* ==================================================
+   18. GitHub 프로젝트 카드 만들기
+================================================== */
+
+function createProjectCard(project) {
+
+    const card = createElement(
+
+        "article",
+
+        "project-card"
+
+    );
+
+
+    const title = createElement(
+
+        "h3",
+
+        "",
+
+        project.name
+
+    );
+
+
+    const description = createElement(
+
+        "p",
+
+        "",
+
+        project.description
+
+    );
+
+
+    const info = createElement(
+
+        "div",
+
+        "project-info"
+
+    );
+
+
+    const language = createElement(
+
+        "span",
+
+        "project-language",
+
+        project.language
+
+    );
+
+
+    const stars = createElement(
+
+        "span",
+
+        "",
+
+        `★ ${project.stars}`
+
+    );
+
+
+    info.append(
+        language,
+        stars
+    );
+
+
+    const link = createElement(
+
+        "a",
+
+        "btn",
+
+        "GitHub에서 보기"
+
+    );
+
+
+    link.href = project.url;
+
+    link.target = "_blank";
+
+    link.rel = "noopener noreferrer";
+
+
+    card.append(
+
+        title,
+
+        description,
+
+        info,
+
+        link
+
+    );
+
+
+    return card;
+
+}
+
+
+/* ==================================================
+   19. GitHub 프로젝트 렌더링
+================================================== */
+
+function renderProjects() {
+
+    if (!elements.projectList) {
+
+        return;
+
+    }
+
+
+    const container =
+        elements.projectList;
+
+
+    container.replaceChildren();
+
+
+    /* 로딩 상태 */
+
+    if (state.loading) {
+
+        container.setAttribute(
+            "aria-busy",
+            "true"
+        );
+
+
+        container.appendChild(
+
+            createElement(
+
+                "p",
+
+                "project-loading",
+
+                "프로젝트를 불러오는 중입니다..."
+
+            )
+
+        );
+
+
+        return;
+
+    }
+
+
+    container.setAttribute(
+        "aria-busy",
+        "false"
+    );
+
+
+    /* 오류 상태 */
+
+    if (state.error) {
+
+        const errorBox = createElement(
+
+            "div",
+
+            "project-error"
+
+        );
+
+
+        const message = createElement(
+
+            "p",
+
+            "",
+
+            state.error
+
+        );
+
+
+        const retryButton = createElement(
+
+            "button",
+
+            "retry-btn",
+
+            "다시 시도"
+
+        );
+
+
+        retryButton.type = "button";
+
+
+        retryButton.addEventListener(
+
+            "click",
+
+            fetchProjects
+
+        );
+
+
+        errorBox.append(
+            message,
+            retryButton
+        );
+
+
+        container.appendChild(errorBox);
+
+
+        return;
+
+    }
+
+
+    /* 언어별 필터링 */
+
+    const filteredProjects =
+
+        state.filter === "all"
+
+            ? state.projects
+
+            : state.projects.filter(
+
+                function (project) {
+
+                    return project.language ===
+                        state.filter;
+
+                }
+
+            );
+
+
+    /* 빈 데이터 상태 */
+
+    if (filteredProjects.length === 0) {
+
+        container.appendChild(
+
+            createElement(
+
+                "p",
+
+                "project-empty",
+
+                "표시할 프로젝트가 없습니다."
+
+            )
+
+        );
+
+
+        return;
+
+    }
+
+
+    /* 성공 상태 */
+
+    const fragment =
+        document.createDocumentFragment();
+
+
+    filteredProjects.forEach(
+
+        function (project) {
+
+            fragment.appendChild(
+
+                createProjectCard(project)
+
+            );
+
+        }
+
+    );
+
+
+    container.appendChild(fragment);
+
+}
+
+
+/* ==================================================
+   20. GitHub REST API 데이터 불러오기
+================================================== */
+
+async function fetchProjects() {
+
+    if (
+        state.loading ||
+        !elements.projectList
+    ) {
+
+        return;
+
+    }
+
+
+    state.loading = true;
+
+    state.error = null;
+
+    state.filter = "all";
+
+
+    renderFilters();
+
+    renderProjects();
+
+
+    const controller =
+        new AbortController();
+
+
+    const timeout = window.setTimeout(
+
+        function () {
+
+            controller.abort();
+
+        },
+
+        12000
+
+    );
+
+
+    try {
+
+        const url = new URL(
+            CONFIG.githubApi
+        );
+
+
+        url.searchParams.set(
+            "sort",
+            "updated"
+        );
+
+
+        url.searchParams.set(
+            "direction",
+            "desc"
+        );
+
+
+        url.searchParams.set(
+            "per_page",
+            "100"
+        );
+
+
+        const response = await fetch(
+
+            url.toString(),
+
+            {
+
+                headers: {
+
+                    Accept:
+                        "application/vnd.github+json"
+
+                },
+
+                signal: controller.signal
+
+            }
+
+        );
+
+
+        if (!response.ok) {
+
+            if (
+                response.status === 403 ||
+                response.status === 429
+            ) {
+
+                throw new Error(
+
+                    "GitHub API 요청 제한 또는 접근 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."
+
+                );
+
+            }
+
+
+            throw new Error(
+
+                `프로젝트 요청 오류 (${response.status})`
+
+            );
+
+        }
+
+
+        const data = await response.json();
+
+
+        if (!Array.isArray(data)) {
+
+            throw new Error(
+
+                "프로젝트 데이터 형식이 올바르지 않습니다."
+
+            );
+
+        }
+
+
+        state.projects = data
+
+            .filter(function (repo) {
+
+                return !repo.fork &&
+                       !repo.private;
+
+            })
+
+            .map(function (repo) {
+
+                return {
+
+                    name:
+
+                        repo.name ||
+                        "이름 없는 프로젝트",
+
+                    description:
+
+                        repo.description ||
+                        "배움과 실습을 기록한 프로젝트입니다.",
+
+                    language:
+
+                        repo.language ||
+                        "미지정",
+
+                    stars:
+
+                        repo.stargazers_count || 0,
+
+                    url:
+
+                        `https://github.com/${CONFIG.githubUser}/${encodeURIComponent(repo.name)}`
+
+                };
+
+            });
+
+
+    } catch (error) {
+
+        state.projects = [];
+
+
+        if (error.name === "AbortError") {
+
+            state.error =
+                "요청 시간이 초과되었습니다. 다시 시도해 주세요.";
+
+        } else if (error instanceof TypeError) {
+
+            state.error =
+                "네트워크 연결에 실패했습니다.";
+
+        } else {
+
+            state.error =
+
+                error.message ||
+                "프로젝트를 불러오지 못했습니다.";
+
+        }
+
+
+        console.error(
+
+            "GitHub API 오류:",
+
+            error
+
+        );
+
+
+    } finally {
+
+        window.clearTimeout(timeout);
+
+        state.loading = false;
+
+
+        renderFilters();
+
+        renderProjects();
+
+    }
+
+}
+
+
+/* ==================================================
+   21. 문의 폼 상태 관리
+================================================== */
+
+function updateFormState() {
+
+    if (
+        !elements.name ||
+        !elements.email ||
+        !elements.message
+    ) {
+
+        return;
+
+    }
+
+
+    state.form.name =
+        elements.name.value.trim();
+
+
+    state.form.email =
+        elements.email.value.trim();
+
+
+    state.form.message =
+        elements.message.value.trim();
+
+}
+
+
+/* ==================================================
+   22. 문의 폼 유효성 검사
+================================================== */
+
+function validateField(field) {
+
+    updateFormState();
+
+
+    let error = "";
+
+
+    switch (field) {
+
+        case "name":
+
+            if (!state.form.name) {
+
+                error =
+                    "이름을 입력해 주세요.";
+
+            }
+
+            break;
+
+
+        case "email":
+
+            if (!state.form.email) {
+
+                error =
+                    "이메일을 입력해 주세요.";
+
+            } else if (
+
+                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/
+                    .test(state.form.email)
+
+            ) {
+
+                error =
+                    "올바른 이메일 형식을 입력해 주세요.";
+
+            }
+
+            break;
+
+
+        case "message":
+
+            if (!state.form.message) {
+
+                error =
+                    "문의 내용을 입력해 주세요.";
+
+            }
+
+            break;
+
+    }
+
+
+    const input =
+        elements[field];
+
+
+    const errorElement =
+        elements[`${field}Error`];
+
+
+    if (errorElement) {
+
+        errorElement.textContent = error;
+
+    }
+
+
+    if (input) {
+
+        input.setAttribute(
+
+            "aria-invalid",
+
+            String(Boolean(error))
+
+        );
+
+
+        input.classList.toggle(
+
+            "invalid",
+
+            Boolean(error)
+
+        );
+
+    }
+
+
+    return !error;
+
+}
+
+
+/* ==================================================
+   23. 문의 폼 결과 메시지
+================================================== */
+
+function setFormStatus(message, type = "") {
+
+    if (!elements.formStatus) {
+
+        return;
+
+    }
+
+
+    elements.formStatus.textContent =
+        message;
+
+
+    elements.formStatus.className =
+
+        type
+
+            ? `form-status ${type}`
+
+            : "form-status";
+
+}
+
+
+/* ==================================================
+   24. 문의 폼 초기화
+================================================== */
+
+function initContactForm() {
+
+    if (
+        !elements.contactForm ||
+        !elements.name ||
+        !elements.email ||
+        !elements.message
+    ) {
+
+        return;
+
+    }
+
+
+    const fields = [
+
+        "name",
+
+        "email",
+
+        "message"
+
+    ];
+
+
+    setFormStatus("");
+
+
+    if (elements.submitBtn) {
+
+        elements.submitBtn.disabled =
+            false;
+
+    }
+
+
+    fields.forEach(function (field) {
+
+        const input = elements[field];
+
+
+        input.addEventListener(
+
+            "input",
+
+            function () {
+
+                updateFormState();
+
+                setFormStatus("");
+
+
+                if (
+
+                    input.getAttribute(
+                        "aria-invalid"
+                    ) === "true"
+
+                ) {
+
+                    validateField(field);
+
+                }
+
+            }
+
+        );
+
+
+        input.addEventListener(
+
+            "blur",
+
+            function () {
+
+                validateField(field);
+
+            }
+
+        );
+
+    });
+
+
+    elements.contactForm.addEventListener(
+
+        "submit",
+
+        function (event) {
+
+            event.preventDefault();
+
+
+            const invalidFields =
+
+                fields.filter(function (field) {
+
+                    return !validateField(field);
+
+                });
+
+
+            if (invalidFields.length > 0) {
+
+                setFormStatus(
+
+                    "입력 내용을 다시 확인해 주세요.",
+
+                    "error"
+
+                );
+
+
+                elements[
+                    invalidFields[0]
+                ].focus();
+
+
+                return;
+
+            }
+
+
+            /* 실습용 문의 폼
+               실제 이메일은 전송하지 않음 */
+
+            setFormStatus(
+
+                "입력 내용이 정상적으로 확인되었습니다. 현재는 실습용 문의 폼으로 실제 이메일은 전송되지 않습니다.",
+
+                "success"
+
+            );
+
+        }
+
+    );
+
+}
+
+
+/* ==================================================
+   25. 수업 사진 확대 기능
+================================================== */
+
+function openGalleryModal(
+    imageUrl,
+    title,
+    description
+) {
+
+    if (
+        !elements.galleryModal ||
+        !elements.modalImage
+    ) {
+
+        return;
+
+    }
+
+
+    elements.modalImage.src = imageUrl;
+
+    elements.modalImage.alt = title;
+
+
+    if (elements.modalTitle) {
+
+        elements.modalTitle.textContent =
+            title;
+
+    }
+
+
+    if (elements.modalDescription) {
+
+        elements.modalDescription.textContent =
+            description;
+
+    }
+
+
+    if (
+
+        typeof elements.galleryModal.showModal
+            === "function" &&
+
+        !elements.galleryModal.open
+
+    ) {
+
+        elements.galleryModal.showModal();
+
+    }
+
+}
+
+
+/* 사진 확대 화면 닫기 */
+
+function closeGalleryModal() {
+
+    if (
+        elements.galleryModal &&
+        elements.galleryModal.open
+    ) {
+
+        elements.galleryModal.close();
+
+    }
+
+}
+
+
+/* 사진 확대창 초기화 */
+
+function initGalleryModal() {
+
+    if (!elements.galleryModal) {
+
+        return;
+
+    }
+
+
+    if (elements.modalClose) {
+
+        elements.modalClose.addEventListener(
+
+            "click",
+
+            closeGalleryModal
+
+        );
+
+    }
+
+
+    elements.galleryModal.addEventListener(
+
+        "click",
+
+        function (event) {
+
+            if (
+                event.target ===
+                elements.galleryModal
+            ) {
+
+                closeGalleryModal();
+
+            }
+
+        }
+
+    );
+
+
+    elements.galleryModal.addEventListener(
+
+        "close",
+
+        function () {
+
+            if (elements.modalImage) {
+
+                elements.modalImage
+                    .removeAttribute("src");
+
+            }
+
+        }
+
+    );
+
+}
+
+
+/* ==================================================
+   26. 수업 사진 자동 불러오기
+================================================== */
+
+function initGallery() {
+
+    const galleryPhotos =
+
+        document.querySelectorAll(
+
+            ".gallery-photo[data-image]"
+
+        );
+
+
+    galleryPhotos.forEach(function (photo) {
+
+        const imagePath =
+            photo.dataset.image;
+
+
+        if (!imagePath) {
+
+            return;
+
+        }
+
+
+        const card = photo.closest(
+
+            ".gallery-card"
+
+        );
+
+
+        const title = card
+
+            ?.querySelector("h3")
+
+            ?.textContent.trim()
+
+            || "교육 활동 사진";
+
+
+        const image = new Image();
+
+
+        image.alt = title;
+
+        image.decoding = "async";
+
+
+        /* 사진이 존재할 경우 */
+
+        image.addEventListener(
+
+            "load",
+
+            function () {
+
+                const button = createElement(
+
+                    "button",
+
+                    ""
+
+                );
+
+
+                button.type = "button";
+
+
+                button.setAttribute(
+
+                    "aria-label",
+
+                    `${title} 사진 확대하기`
+
+                );
+
+
+                button.appendChild(image);
+
+
+                photo.replaceChildren(button);
+
+
+                photo.classList.add(
+
+                    "has-image"
+
+                );
+
+
+                button.addEventListener(
+
+                    "click",
+
+                    function () {
+
+                        /* 현재 선택된 언어의
+                           제목과 설명을 가져오기 */
+
+                        const currentTitle = card
+
+                            ?.querySelector("h3")
+
+                            ?.textContent.trim()
+
+                            || title;
+
+
+                        const currentDescription = card
+
+                            ?.querySelector(
+                                ".gallery-caption p"
+                            )
+
+                            ?.textContent.trim()
+
+                            || "";
+
+
+                        openGalleryModal(
+
+                            imagePath,
+
+                            currentTitle,
+
+                            currentDescription
+
+                        );
+
+                    }
+
+                );
+
+            },
+
+            { once: true }
+
+        );
+
+
+        /* 사진이 없는 경우
+           사진 추가 예정 화면 유지 */
+
+        image.addEventListener(
+
+            "error",
+
+            function () {
+
+                photo.classList.remove(
+
+                    "has-image"
+
+                );
+
+            },
+
+            { once: true }
+
+        );
+
+
+        image.src = imagePath;
+
+    });
+
+}
+
+
+/* ==================================================
+   27. 홈페이지 전체 초기화
+================================================== */
+
+function init() {
+
+    initTheme();
+
+    initMobileMenu();
+
+    initScrollTop();
+
+    initScrollEvents();
+
+    initReveal();
+
+    initTyping();
+
+    initContactForm();
+
+    initGalleryModal();
+
+    initGallery();
+
+    fetchProjects();
+
+
+    console.log(
+
+        "엘리의 교실 홈페이지 실행 완료"
+
+    );
+
+}
+
+
+/* HTML 로딩 완료 후 실행 */
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+
+        "DOMContentLoaded",
+
+        init,
+
+        { once: true }
+
+    );
+
+} else {
+
+    init();
+
+}
+
+
+/* ==================================================
+   JavaScript END
+   ELLIE'S CLASSROOM
+================================================== */

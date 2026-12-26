@@ -1,21 +1,40 @@
+
 <!DOCTYPE html>
 <html lang="ko" data-theme="light">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="느린학습자 인지교육, 직업진로교육,
+          전인적 성장교육 및 평생교육을 연구하는
+          엘리의 교실입니다.">
+
+    <meta name="author" content="Ellie">
 
     <title>엘리의 교실 | ELLIE'S CLASSROOM</title>
 
     <link rel="stylesheet" href="css/style.css">
+
     <script src="js/main.js" defer></script>
+    <script src="js/i18n.js" defer></script>
+
 </head>
+
 
 <body>
 
-    <!-- 상단 메뉴 -->
+    <!-- =================================
+         01. 상단 네비게이션
+    ================================== -->
+
     <header id="header">
 
-        <nav class="navbar">
+        <nav class="navbar" aria-label="주 메뉴">
 
             <a href="#hero" class="logo">
                 엘리의 교실
@@ -23,19 +42,43 @@
 
             <ul class="nav-menu" id="nav-menu">
 
-                <li><a href="#hero">홈</a></li>
-                <li><a href="#about">소개</a></li>
-                <li><a href="#skills">역량</a></li>
-                <li><a href="#projects">프로젝트</a></li>
-                <li><a href="#contact">문의</a></li>
+                <li>
+                    <a href="#hero">홈</a>
+                </li>
+
+                <li>
+                    <a href="#about">소개</a>
+                </li>
+
+                <li>
+                    <a href="#education">교육 분야</a>
+                </li>
+
+                <li>
+                    <a href="#gallery">교육 활동</a>
+                </li>
+
+                <li>
+                    <a href="#skills">디지털 역량</a>
+                </li>
+
+                <li>
+                    <a href="#projects">프로젝트</a>
+                </li>
+
+                <li>
+                    <a href="#contact">문의</a>
+                </li>
 
             </ul>
 
+
             <!-- 다크 모드 버튼 -->
+
             <button type="button"
                     id="theme-toggle"
                     class="theme-toggle"
-                    aria-label="다크 모드"
+                    aria-label="다크 모드 전환"
                     aria-pressed="false"
                     title="다크 모드 전환"
                     disabled>
@@ -44,7 +87,9 @@
 
             </button>
 
-            <!-- 모바일 햄버거 메뉴 버튼 -->
+
+            <!-- 모바일 햄버거 메뉴 -->
+
             <button type="button"
                     id="hamburger"
                     class="hamburger"
@@ -63,46 +108,122 @@
 
     </header>
 
+
     <main>
 
-        <!-- 01. 첫인사 영역 -->
+
+        <!-- =================================
+             02. 첫 화면 HERO
+        ================================== -->
+
         <section id="hero">
 
-            <h1>안녕하세요! 엘리의 교실입니다.</h1>
+            <div class="hero-content">
 
-            <h2>모든 배움에는 각자의 속도가 있습니다.</h2>
+                <p class="hero-brand">
+                    ELLIE'S CLASSROOM
+                </p>
 
-            <a href="#about" class="btn">
-                엘리의 교실 알아보기
+                <div class="hero-line"
+                     aria-hidden="true">
+                </div>
+
+                <h1 id="hero-title">
+
+                    모든 배움에는<br>
+
+                    <span>
+                        각자의 속도가 있습니다.
+                    </span>
+
+                </h1>
+
+                <p class="hero-description">
+
+                    배움의 속도를 존중하며<br>
+
+                    느린학습자 교육과 전인적 성장을
+                    연구합니다.
+
+                </p>
+
+                <a href="#about"
+                   class="btn hero-btn">
+
+                    엘리의 교실 알아보기
+
+                </a>
+
+            </div>
+
+
+            <!-- 스크롤 안내 -->
+
+            <a href="#about"
+               class="scroll-guide"
+               aria-label="자기소개 영역으로 이동">
+
+                <span>SCROLL DOWN</span>
+
+                <span class="scroll-arrow"
+                      aria-hidden="true">
+
+                    ↓
+
+                </span>
+
             </a>
 
         </section>
 
-        <!-- 02. 자기소개 영역 -->
+
+        <!-- =================================
+             03. 자기소개 ABOUT
+        ================================== -->
+
         <section id="about">
 
-            <h2>엘리의 교실을 소개합니다</h2>
+            <p class="section-label">
+                ABOUT ELLIE
+            </p>
+
+            <h2>
+                엘리의 교실을 소개합니다
+            </h2>
 
             <div class="about-content">
 
                 <img src="images/profile.png"
-                     alt="엘리의 교실 교육자 프로필 사진"
+                     alt="엘리의 교실 교육자 프로필"
                      class="profile-image reveal">
+
 
                 <div class="about-text reveal">
 
-                    <h3>배움의 가능성을 넓히는 교육자</h3>
+                    <h3>
+                        배움의 가능성을 넓히는 교육자
+                    </h3>
 
-                    <h4>느린학습자 교육자 · 평생교육사</h4>
+                    <h4>
+                        느린학습자 교육자 · 평생교육 연구
+                    </h4>
 
                     <p>
-                        엘리의 교실은 느린학습자 학습과
-                        평생교육을 연구합니다.
+                        엘리의 교실은 느린학습자의
+                        인지적 특성과 개인의 학습 속도를
+                        존중하는 교육을 연구합니다.
                     </p>
 
                     <p>
-                        교육과 기술을 연결하여 새로운
-                        배움의 가능성을 만들어갑니다.
+                        인지교육과 직업·진로교육,
+                        전인적 성장교육 및 평생교육 연구를
+                        통해 배움과 삶을 연결하고자 합니다.
+                    </p>
+
+                    <p>
+                        교육과 디지털 기술을 연결하여
+                        새로운 배움의 가능성을
+                        만들어갑니다.
                     </p>
 
                 </div>
@@ -111,18 +232,41 @@
 
         </section>
 
-        <!-- 03. 교육 전문 분야 -->
-        <section id="skills">
 
-            <h2>교육 전문 분야</h2>
+        <!-- =================================
+             04. 교육 전문 분야 EDUCATION
+        ================================== -->
+
+        <section id="education">
+
+            <p class="section-label">
+                EDUCATION SPECIALTIES
+            </p>
+
+            <h2>
+                교육 전문 분야
+            </h2>
+
+            <p class="section-description">
+
+                학습자의 특성과 가능성을 이해하고
+                배움에서 삶으로 이어지는 교육을 연구합니다.
+
+            </p>
+
 
             <div class="expertise-grid">
+
+
+                <!-- 교육 분야 01 -->
 
                 <article class="skill-card reveal">
 
                     <span class="card-number">01</span>
 
-                    <h3>느린학습자 인지교육</h3>
+                    <h3>
+                        느린학습자 인지교육
+                    </h3>
 
                     <span class="english-title">
                         Cognitive Education
@@ -136,11 +280,16 @@
 
                 </article>
 
+
+                <!-- 교육 분야 02 -->
+
                 <article class="skill-card reveal">
 
                     <span class="card-number">02</span>
 
-                    <h3>직업·진로교육</h3>
+                    <h3>
+                        직업·진로교육
+                    </h3>
 
                     <span class="english-title">
                         Career &amp; Vocational Education
@@ -154,11 +303,16 @@
 
                 </article>
 
+
+                <!-- 교육 분야 03 -->
+
                 <article class="skill-card reveal">
 
                     <span class="card-number">03</span>
 
-                    <h3>전인적 성장교육</h3>
+                    <h3>
+                        전인적 성장교육
+                    </h3>
 
                     <span class="english-title">
                         Holistic Education
@@ -172,11 +326,16 @@
 
                 </article>
 
+
+                <!-- 교육 분야 04 -->
+
                 <article class="skill-card reveal">
 
                     <span class="card-number">04</span>
 
-                    <h3>평생교육 연구</h3>
+                    <h3>
+                        평생교육 연구
+                    </h3>
 
                     <span class="english-title">
                         Lifelong Education Research
@@ -192,78 +351,457 @@
 
             </div>
 
-            <!-- 교육 철학 -->
-            <div class="education-philosophy reveal">
+        </section>
 
-                <h3>
-                    인지적 성장에서 전인적 발달로,
-                    자립에서 평생의 배움으로.
-                </h3>
+
+        <!-- =================================
+             05. 교육 활동 갤러리 GALLERY
+        ================================== -->
+
+        <section id="gallery">
+
+            <p class="section-label">
+                EDUCATION GALLERY
+            </p>
+
+            <h2>
+                배움과 성장의 순간
+            </h2>
+
+            <p class="section-description">
+
+                각자의 속도로 배우고 성장하는
+                엘리의 교실 교육 활동을 담습니다.
+
+            </p>
+
+
+            <div class="gallery-grid">
+
+
+                <!-- 수업 사진 01 -->
+
+                <article class="gallery-card reveal">
+
+                    <div class="gallery-photo"
+                         data-image="images/gallery/class01.jpg">
+
+                        <div class="gallery-placeholder">
+
+                            <span class="gallery-icon"
+                                  aria-hidden="true">
+
+                                ▧
+
+                            </span>
+
+                            <span>
+                                사진 추가 예정
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="gallery-caption">
+
+                        <span class="gallery-category">
+                            COGNITIVE EDUCATION
+                        </span>
+
+                        <h3>
+                            인지학습 활동
+                        </h3>
+
+                        <p>
+                            주의집중 · 기억력 · 사고력
+                        </p>
+
+                    </div>
+
+                </article>
+
+
+                <!-- 수업 사진 02 -->
+
+                <article class="gallery-card reveal">
+
+                    <div class="gallery-photo"
+                         data-image="images/gallery/class02.jpg">
+
+                        <div class="gallery-placeholder">
+
+                            <span class="gallery-icon"
+                                  aria-hidden="true">
+
+                                ▧
+
+                            </span>
+
+                            <span>
+                                사진 추가 예정
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="gallery-caption">
+
+                        <span class="gallery-category">
+                            CAREER EDUCATION
+                        </span>
+
+                        <h3>
+                            직업·진로 탐색
+                        </h3>
+
+                        <p>
+                            강점 발견과 진로 체험
+                        </p>
+
+                    </div>
+
+                </article>
+
+
+                <!-- 수업 사진 03 -->
+
+                <article class="gallery-card reveal">
+
+                    <div class="gallery-photo"
+                         data-image="images/gallery/class03.jpg">
+
+                        <div class="gallery-placeholder">
+
+                            <span class="gallery-icon"
+                                  aria-hidden="true">
+
+                                ▧
+
+                            </span>
+
+                            <span>
+                                사진 추가 예정
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="gallery-caption">
+
+                        <span class="gallery-category">
+                            CREATIVE LEARNING
+                        </span>
+
+                        <h3>
+                            창의·체험 활동
+                        </h3>
+
+                        <p>
+                            창의적 사고와 자기표현
+                        </p>
+
+                    </div>
+
+                </article>
+
+
+                <!-- 수업 사진 04 -->
+
+                <article class="gallery-card reveal">
+
+                    <div class="gallery-photo"
+                         data-image="images/gallery/class04.jpg">
+
+                        <div class="gallery-placeholder">
+
+                            <span class="gallery-icon"
+                                  aria-hidden="true">
+
+                                ▧
+
+                            </span>
+
+                            <span>
+                                사진 추가 예정
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="gallery-caption">
+
+                        <span class="gallery-category">
+                            SOCIAL LEARNING
+                        </span>
+
+                        <h3>
+                            사회성·협동 활동
+                        </h3>
+
+                        <p>
+                            소통과 긍정적인 관계 형성
+                        </p>
+
+                    </div>
+
+                </article>
+
+
+                <!-- 수업 사진 05 -->
+
+                <article class="gallery-card reveal">
+
+                    <div class="gallery-photo"
+                         data-image="images/gallery/class05.jpg">
+
+                        <div class="gallery-placeholder">
+
+                            <span class="gallery-icon"
+                                  aria-hidden="true">
+
+                                ▧
+
+                            </span>
+
+                            <span>
+                                사진 추가 예정
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="gallery-caption">
+
+                        <span class="gallery-category">
+                            DIGITAL LEARNING
+                        </span>
+
+                        <h3>
+                            디지털 학습 활동
+                        </h3>
+
+                        <p>
+                            교육과 디지털 기술의 만남
+                        </p>
+
+                    </div>
+
+                </article>
+
+
+                <!-- 수업 사진 06 -->
+
+                <article class="gallery-card reveal">
+
+                    <div class="gallery-photo"
+                         data-image="images/gallery/class06.jpg">
+
+                        <div class="gallery-placeholder">
+
+                            <span class="gallery-icon"
+                                  aria-hidden="true">
+
+                                ▧
+
+                            </span>
+
+                            <span>
+                                사진 추가 예정
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="gallery-caption">
+
+                        <span class="gallery-category">
+                            EDUCATION RESEARCH
+                        </span>
+
+                        <h3>
+                            교육 연구 및 프로그램
+                        </h3>
+
+                        <p>
+                            함께 연구하고 성장하는 교육
+                        </p>
+
+                    </div>
+
+                </article>
 
             </div>
 
-            <!-- 디지털 기술 역량 -->
-            <h2>디지털 기술 역량</h2>
+
+            <p class="gallery-message">
+
+                작은 배움이 모여
+                더 큰 성장으로 이어집니다.
+
+            </p>
+
+        </section>
+
+
+        <!-- =================================
+             06. 디지털 기술 역량 SKILLS
+        ================================== -->
+
+        <section id="skills">
+
+            <p class="section-label">
+                DIGITAL SKILLS
+            </p>
+
+            <h2>
+                디지털 기술 역량
+            </h2>
+
+            <p class="section-description">
+
+                교육과 기술을 연결하여
+                새로운 학습 환경의 가능성을 탐구합니다.
+
+            </p>
+
 
             <div class="tech-grid">
 
+
                 <article class="tech-card reveal">
+
                     <h3>HTML5</h3>
-                    <p>웹페이지 구조 설계</p>
-                    <span>학습 및 실습</span>
+
+                    <p>
+                        웹페이지 구조 설계
+                    </p>
+
+                    <span>
+                        학습 및 실습
+                    </span>
+
                 </article>
 
+
                 <article class="tech-card reveal">
+
                     <h3>CSS3</h3>
-                    <p>웹 디자인 및 반응형 화면</p>
-                    <span>학습 및 실습</span>
+
+                    <p>
+                        웹 디자인 및 반응형 화면
+                    </p>
+
+                    <span>
+                        학습 및 실습
+                    </span>
+
                 </article>
 
+
                 <article class="tech-card reveal">
+
                     <h3>JavaScript</h3>
-                    <p>웹페이지 기능 구현</p>
-                    <span>학습 및 실습</span>
+
+                    <p>
+                        웹페이지 인터랙션 및 기능 구현
+                    </p>
+
+                    <span>
+                        학습 및 실습
+                    </span>
+
                 </article>
 
+
                 <article class="tech-card reveal">
+
                     <h3>Python</h3>
-                    <p>프로그래밍 기초</p>
-                    <span>학습 및 실습</span>
+
+                    <p>
+                        프로그래밍 및 데이터 처리 기초
+                    </p>
+
+                    <span>
+                        학습 및 실습
+                    </span>
+
                 </article>
 
+
                 <article class="tech-card reveal">
+
                     <h3>Git &amp; GitHub</h3>
-                    <p>코드 및 프로젝트 관리</p>
-                    <span>학습 및 실습</span>
+
+                    <p>
+                        코드 버전 및 프로젝트 관리
+                    </p>
+
+                    <span>
+                        학습 및 실습
+                    </span>
+
                 </article>
 
+
                 <article class="tech-card reveal">
+
                     <h3>AI 활용</h3>
-                    <p>AI 기반 교육 콘텐츠 탐구</p>
-                    <span>학습 및 실습</span>
+
+                    <p>
+                        AI 기반 맞춤형 교육 콘텐츠 탐구
+                    </p>
+
+                    <span>
+                        학습 및 실습
+                    </span>
+
                 </article>
 
             </div>
 
         </section>
 
-        <!-- 04. GitHub 프로젝트 영역 -->
+
+        <!-- =================================
+             07. GitHub 프로젝트 PROJECTS
+        ================================== -->
+
         <section id="projects">
 
-            <h2>나의 프로젝트</h2>
+            <p class="section-label">
+                GITHUB PROJECTS
+            </p>
 
-            <p>
+            <h2>
+                나의 프로젝트
+            </h2>
+
+            <p class="section-description">
+
                 교육과 기술을 연결하는
                 배움의 기록과 새로운 도전
+
             </p>
+
+
+            <!-- GitHub API 프로젝트 영역 -->
 
             <div id="project-list"
                  class="project-grid"
                  aria-live="polite">
 
-                <p>프로젝트를 불러오는 중입니다...</p>
+                <p>
+                    프로젝트를 불러오는 중입니다...
+                </p>
 
             </div>
+
 
             <a href="https://github.com/moon7-joon"
                target="_blank"
@@ -276,21 +814,36 @@
 
         </section>
 
-        <!-- 05. 문의하기 영역 -->
+
+        <!-- =================================
+             08. 문의하기 CONTACT
+        ================================== -->
+
         <section id="contact">
 
-            <h2>함께 이야기해요</h2>
+            <p class="section-label">
+                CONTACT ELLIE
+            </p>
+
+            <h2>
+                함께 이야기해요
+            </h2>
 
             <p class="contact-description">
+
                 교육, 강의, 연구 및 협업에 관한
                 문의를 남겨주세요.
+
             </p>
+
 
             <div class="contact-container">
 
                 <form id="contact-form" novalidate>
 
+
                     <!-- 이름 -->
+
                     <div class="form-group">
 
                         <label for="name">
@@ -312,7 +865,9 @@
 
                     </div>
 
+
                     <!-- 이메일 -->
+
                     <div class="form-group">
 
                         <label for="email">
@@ -334,7 +889,9 @@
 
                     </div>
 
+
                     <!-- 문의 내용 -->
+
                     <div class="form-group">
 
                         <label for="message">
@@ -343,8 +900,8 @@
 
                         <textarea id="message"
                                   name="message"
-                                  rows="6"
-                                  placeholder="문의하실 내용을 작성해 주세요."
+                                  rows="5"
+                                  placeholder="문의 내용을 작성해 주세요."
                                   aria-describedby="message-error"
                                   required></textarea>
 
@@ -355,7 +912,9 @@
 
                     </div>
 
+
                     <!-- 문의 버튼 -->
+
                     <button type="submit"
                             id="submit-btn"
                             class="btn"
@@ -365,7 +924,9 @@
 
                     </button>
 
-                    <!-- 처리 결과 메시지 -->
+
+                    <!-- 문의 상태 메시지 -->
+
                     <div id="form-status"
                          class="form-status"
                          role="status">
@@ -373,6 +934,13 @@
                         문의 기능을 준비 중입니다.
 
                     </div>
+
+                    <p class="contact-notice">
+
+                        현재 문의 폼은 입력값 검증용이며,
+                        실제 이메일은 전송되지 않습니다.
+
+                    </p>
 
                 </form>
 
@@ -382,16 +950,39 @@
 
     </main>
 
-    <!-- 06. 홈페이지 하단 -->
+
+    <!-- =================================
+         09. 홈페이지 하단 FOOTER
+    ================================== -->
+
     <footer>
 
-        <h3>엘리의 교실</h3>
+        <h3>
+            엘리의 교실
+        </h3>
 
-        <p>ELLIE'S CLASSROOM</p>
+        <p class="footer-brand">
+
+            ELLIE'S CLASSROOM
+
+        </p>
 
         <p>
+
             모든 배움에는 각자의 속도가 있습니다.
+
         </p>
+
+        <p class="footer-philosophy">
+
+            인지적 성장에서 전인적 발달로,<br>
+
+            자립에서 평생의 배움으로.
+
+        </p>
+
+
+        <!-- 소셜 링크 -->
 
         <div class="social-links">
 
@@ -405,13 +996,55 @@
 
         </div>
 
+
         <small>
-            © 2026 엘리의 교실. All rights reserved.
+
+            © 2026 엘리의 교실.
+            All rights reserved.
+
         </small>
 
     </footer>
 
-    <!-- 맨 위로 이동하는 버튼 -->
+
+    <!-- =================================
+         10. 사진 확대 모달
+    ================================== -->
+
+    <dialog id="gallery-modal"
+            class="gallery-modal"
+            aria-labelledby="modal-title">
+
+        <div class="modal-content">
+
+            <button type="button"
+                    id="modal-close"
+                    class="modal-close"
+                    aria-label="사진 확대 화면 닫기">
+
+                ×
+
+            </button>
+
+            <h3 id="modal-title">
+                교육 활동 사진
+            </h3>
+
+            <img id="modal-image"
+                 alt="확대된 교육 활동 사진">
+
+            <p id="modal-description">
+            </p>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- =================================
+         11. 맨 위로 이동하는 버튼
+    ================================== -->
+
     <button type="button"
             id="scroll-top"
             class="scroll-top"
@@ -423,5 +1056,7 @@
 
     </button>
 
+
 </body>
+
 </html>
